@@ -1,6 +1,7 @@
 import streamlit as st
 import joblib
 import pandas as pd
+import random
 from sklearn.metrics import accuracy_score, confusion_matrix, classification_report
 
 # Page configuration
@@ -71,6 +72,29 @@ def load_model():
         return model, vectorizer, True
     except FileNotFoundError:
         return None, None, False
+
+# Load dataset for examples
+@st.cache_data
+def load_dataset():
+    try:
+        df = pd.read_csv('news.csv')
+        return df, True
+    except FileNotFoundError:
+        return None, False
+
+# Get random REAL news
+def get_random_real_news(df):
+    real_news = df[df['label'] == 'REAL']['text'].tolist()
+    if real_news:
+        return random.choice(real_news)
+    return ""
+
+# Get random FAKE news
+def get_random_fake_news(df):
+    fake_news = df[df['label'] == 'FAKE']['text'].tolist()
+    if fake_news:
+        return random.choice(fake_news)
+    return ""
 
 # Model accuracy (from training)
 MODEL_ACCURACY = 92.74
@@ -168,23 +192,25 @@ if predict_button:
 # Sidebar with example news
 with st.sidebar:
     st.markdown("### 📝 Example News Articles")
-    st.markdown("Click below to load example articles for testing:")
+    st.markdown("Click below to load random example articles for testing:")
     
-    example_real = """U.S. Secretary of State John F. Kerry said Monday that he will stop in Paris later this week, amid criticism that no top American officials attended Sunday's unity march against terrorism.
-
-Kerry said he expects to arrive in Paris Thursday evening, as he heads home after a week abroad. He said he will fly to France at the conclusion of a series of meetings scheduled for Thursday in Sofia, Bulgaria. He plans to meet the next day with Foreign Minister Laurent Fabius and President Francois Hollande."""
+    # Load dataset
+    df, dataset_loaded = load_dataset()
     
-    example_fake = """Daniel Greenfield, a Shillman Journalism Fellow at the Freedom Center, is a New York writer focusing on radical Islam. 
-
-In the final stretch of the election, Hillary Rodham Clinton has gone to war with the FBI. The word "unprecedented" has been thrown around so often this election that it ought to be retired. But it's still unprecedented for the nominee of a major political party to go war with the FBI."""
-    
-    if st.button("📰 Load REAL News Example", use_container_width=True):
-        st.session_state.news_input = example_real
-        st.rerun()
-    
-    if st.button("🔴 Load FAKE News Example", use_container_width=True):
-        st.session_state.news_input = example_fake
-        st.rerun()
+    if dataset_loaded and df is not None:
+        if st.button("📰 Load REAL News Example", use_container_width=True):
+            random_real = get_random_real_news(df)
+            if random_real:
+                st.session_state.news_input = random_real
+                st.rerun()
+        
+        if st.button("🔴 Load FAKE News Example", use_container_width=True):
+            random_fake = get_random_fake_news(df)
+            if random_fake:
+                st.session_state.news_input = random_fake
+                st.rerun()
+    else:
+        st.warning("⚠️ Dataset not found. Cannot load random examples.")
     
     st.markdown("---")
     st.markdown("### ℹ️ About")
