@@ -110,11 +110,14 @@ if 'news_input' not in st.session_state:
 st.markdown("### Enter News Article")
 news_text = st.text_area(
     "Paste the news article text below:",
+    value=st.session_state.news_input,
     height=200,
     placeholder="Paste the news article text here...",
-    help="Enter the full text of the news article you want to classify",
-    key="news_input"
+    help="Enter the full text of the news article you want to classify"
 )
+
+# Update session state with widget value
+st.session_state.news_input = news_text
 
 # Prediction button
 col1, col2, col3 = st.columns([1, 1, 1])
