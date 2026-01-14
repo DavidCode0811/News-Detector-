@@ -111,7 +111,6 @@ st.markdown("### Enter News Article")
 news_text = st.text_area(
     "Paste the news article text below:",
     height=200,
-    value=st.session_state.news_input,
     placeholder="Paste the news article text here...",
     help="Enter the full text of the news article you want to classify",
     key="news_input"
